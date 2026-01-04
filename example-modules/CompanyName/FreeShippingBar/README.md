@@ -5,12 +5,14 @@ A modern, animated free shipping progress bar module for Magento 2 with Hyvä th
 ## Features
 
 - ✅ Real-time progress bar showing cart total vs. free shipping threshold
+- ✅ **Hyvä Checkout support** - Works with standard cart AND Hyvä Checkout
 - ✅ Fully configurable from Magento Admin
 - ✅ Smooth Alpine.js animations
-- ✅ Responsive Tailwind CSS styling
+- ✅ Responsive Tailwind CSS styling with gradient effects
 - ✅ Automatic updates when cart changes
 - ✅ Customizable messages and colors
 - ✅ Multi-store/multi-currency support
+- ✅ Progress milestones (25%, 50%, 75%, 100%)
 - ✅ PSR-12 compliant code
 - ✅ Type-hinted PHP 8.1+
 
@@ -96,6 +98,54 @@ $40.00 / $100.00
 [██████████] 100%
 🎉 You've unlocked FREE SHIPPING!
 ✓
+```
+
+## Hyvä Checkout Support
+
+The module includes **full support for Hyvä Checkout**! Two layout files are provided:
+
+### Standard Cart Page
+**File**: `layout/checkout_cart_index.xml`
+**Displays on**: `/checkout/cart` (standard Magento cart)
+
+### Hyvä Checkout
+**File**: `layout/hyva_checkout_components.xml`
+**Displays on**: Hyvä Checkout flow
+**Template**: `templates/checkout/freeshipping-bar.phtml` (enhanced version)
+
+### Hyvä Checkout Features
+The checkout template includes:
+- ✨ Gradient background styling
+- 📊 Progress milestones (25%, 50%, 75%, 100%)
+- 💫 Shimmer animation on progress bar
+- 🎯 Enhanced visual feedback
+- 🔄 Automatic integration with Hyvä Checkout cart events
+- 🎨 More prominent design for checkout flow
+
+### Container Options for Hyvä Checkout
+
+You can position the bar in different containers by editing `hyva_checkout_components.xml`:
+
+```xml
+<!-- Option 1: Before cart items (default) -->
+<referenceContainer name="checkout.cart.items.before">
+    <block name="free.shipping.bar.checkout" ... />
+</referenceContainer>
+
+<!-- Option 2: After cart items -->
+<referenceContainer name="checkout.cart.items.after">
+    <block name="free.shipping.bar.checkout" ... />
+</referenceContainer>
+
+<!-- Option 3: After shipping methods -->
+<referenceContainer name="checkout.shipping.methods.after">
+    <block name="free.shipping.bar.checkout" ... />
+</referenceContainer>
+
+<!-- Option 4: In cart summary -->
+<referenceContainer name="checkout.cart.summary">
+    <block name="free.shipping.bar.checkout" before="-" ... />
+</referenceContainer>
 ```
 
 ## Customization

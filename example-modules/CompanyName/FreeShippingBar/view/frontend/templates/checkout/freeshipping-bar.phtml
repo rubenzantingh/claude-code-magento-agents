@@ -1,0 +1,268 @@
+<?php declare(strict_types=1);
+
+use CompanyName\FreeShippingBar\ViewModel\FreeShipping;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/**
+ * @var Template $block
+ * @var Escaper $escaper
+ * @var FreeShipping $viewModel
+ */
+
+$viewModel = $block->getViewModel();
+
+if (!$viewModel->isEnabled()) {
+    return;
+}
+
+try {
+    $data = $viewModel->getJsonData();
+} catch (Exception $e) {
+    return;
+}
+?>
+
+<div x-data="freeShippingBarCheckout(<?= $escaper->escapeHtmlAttr(json_encode($data)) ?>)"
+     x-init="init()"
+     @private-content-loaded.window="updateFromCheckout($event)"
+     @cart-data-updated.window="updateFromCheckout($event)"
+     class="free-shipping-bar-checkout mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl shadow-md border border-indigo-100 p-5">
+
+    <!-- Progress Bar -->
+    <div class="mb-4">
+        <div class="relative h-4 bg-white/60 rounded-full overflow-hidden shadow-inner">
+            <div class="absolute top-0 left-0 h-full transition-all duration-700 ease-out rounded-full"
+                 :style="`width: ${percentage}%; background: linear-gradient(90deg, ${barColor} 0%, ${adjustBrightness(barColor, 20)} 100%)`"
+                 x-transition:enter="transition-all duration-700 ease-out"
+                 x-transition:enter-start="w-0"
+                 x-transition:enter-end="w-full">
+                <!-- Shine effect -->
+                <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer"></div>
+            </div>
+
+            <!-- Percentage badge -->
+            <div class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold"
+                 :class="percentage > 50 ? 'text-white' : 'text-gray-600'"
+                 x-text="`${percentage}%`">
+            </div>
+        </div>
+    </div>
+
+    <!-- Message -->
+    <div class="text-center">
+        <p class="text-base font-semibold transition-all duration-300 leading-relaxed"
+           :class="isReached ? 'text-green-700' : 'text-indigo-900'"
+           x-text="message">
+        </p>
+
+        <!-- Progress indicator -->
+        <template x-if="!isReached">
+            <div class="mt-3 flex items-center justify-center gap-3 text-sm">
+                <span class="px-3 py-1 bg-white rounded-full font-medium text-indigo-700 shadow-sm"
+                      x-text="formattedTotal"></span>
+                <span class="text-indigo-400 font-bold">→</span>
+                <span class="px-3 py-1 bg-indigo-100 rounded-full font-bold text-indigo-900 shadow-sm"
+                      x-text="formattedThreshold"></span>
+            </div>
+        </template>
+
+        <!-- Success celebration -->
+        <template x-if="isReached">
+            <div class="mt-3 flex items-center justify-center gap-2">
+                <!-- Checkmark icon with animation -->
+                <svg class="w-7 h-7 text-green-600"
+                     fill="none"
+                     stroke="currentColor"
+                     viewBox="0 0 24 24"
+                     x-transition:enter="transition-all duration-500"
+                     x-transition:enter-start="scale-0 rotate-180"
+                     x-transition:enter-end="scale-100 rotate-0">
+                    <path stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2.5"
+                          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z">
+                    </path>
+                </svg>
+                <!-- Confetti emoji -->
+                <span class="text-2xl animate-bounce">🎉</span>
+            </div>
+        </template>
+    </div>
+
+    <!-- Motivational mini-progress steps (optional) -->
+    <template x-if="!isReached && percentage >= 25">
+        <div class="mt-4 pt-4 border-t border-indigo-100">
+            <div class="flex justify-between items-center text-xs text-indigo-600">
+                <div class="flex items-center gap-1" :class="percentage >= 25 ? 'opacity-100' : 'opacity-30'">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <span class="font-medium">25%</span>
+                </div>
+                <div class="flex items-center gap-1" :class="percentage >= 50 ? 'opacity-100' : 'opacity-30'">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <span class="font-medium">50%</span>
+                </div>
+                <div class="flex items-center gap-1" :class="percentage >= 75 ? 'opacity-100' : 'opacity-30'">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <span class="font-medium">75%</span>
+                </div>
+                <div class="flex items-center gap-1" :class="percentage >= 100 ? 'text-green-600' : 'opacity-30'">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <span class="font-bold">FREE</span>
+                </div>
+            </div>
+        </div>
+    </template>
+</div>
+
+<script>
+    function freeShippingBarCheckout(initialData) {
+        return {
+            threshold: initialData.threshold || 100,
+            currentTotal: initialData.currentTotal || 0,
+            remainingAmount: initialData.remainingAmount || 0,
+            percentage: initialData.percentage || 0,
+            message: initialData.message || '',
+            isReached: initialData.isReached || false,
+            barColor: initialData.barColor || '#10b981',
+            formattedThreshold: initialData.formattedThreshold || '',
+            formattedTotal: initialData.formattedTotal || '',
+            currencyCode: initialData.currencyCode || 'USD',
+
+            init() {
+                // Watch for changes
+                this.$watch('currentTotal', () => {
+                    this.calculateProgress();
+                });
+
+                // Log for debugging (remove in production)
+                console.log('Free Shipping Bar initialized:', {
+                    threshold: this.threshold,
+                    currentTotal: this.currentTotal,
+                    percentage: this.percentage
+                });
+            },
+
+            calculateProgress() {
+                this.remainingAmount = Math.max(0, this.threshold - this.currentTotal);
+                this.percentage = Math.min(100, Math.round((this.currentTotal / this.threshold) * 100));
+                this.isReached = this.currentTotal >= this.threshold;
+                this.formattedTotal = this.formatPrice(this.currentTotal);
+                this.updateMessage();
+            },
+
+            updateMessage() {
+                if (this.isReached) {
+                    this.message = initialData.message || '🎉 You\'ve unlocked FREE SHIPPING!';
+                } else {
+                    const formattedRemaining = this.formatPrice(this.remainingAmount);
+                    const template = initialData.message_below || 'Add {amount} more to unlock FREE SHIPPING!';
+                    this.message = template.replace('{amount}', formattedRemaining);
+                }
+            },
+
+            updateFromCheckout(event) {
+                // Handle Hyvä Checkout cart data updates
+                const detail = event.detail;
+
+                if (detail && detail.cart) {
+                    const cart = detail.cart;
+                    // Try different possible property names from Hyvä Checkout
+                    const subtotal = cart.subtotal || cart.subtotal_incl_tax || cart.base_subtotal || 0;
+
+                    if (subtotal && parseFloat(subtotal) !== this.currentTotal) {
+                        this.currentTotal = parseFloat(subtotal);
+                        this.calculateProgress();
+                    }
+                } else if (detail && typeof detail.subtotal !== 'undefined') {
+                    // Direct subtotal update
+                    this.currentTotal = parseFloat(detail.subtotal) || 0;
+                    this.calculateProgress();
+                }
+            },
+
+            formatPrice(amount) {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: this.currencyCode,
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(amount);
+            },
+
+            adjustBrightness(color, percent) {
+                // Lighten/darken color for gradient
+                const num = parseInt(color.replace('#', ''), 16);
+                const amt = Math.round(2.55 * percent);
+                const R = (num >> 16) + amt;
+                const G = (num >> 8 & 0x00FF) + amt;
+                const B = (num & 0x0000FF) + amt;
+                return '#' + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                    (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                    (B < 255 ? B < 1 ? 0 : B : 255))
+                    .toString(16).slice(1);
+            }
+        }
+    }
+</script>
+
+<style>
+    .free-shipping-bar-checkout {
+        animation: slideInDown 0.5s ease-out;
+    }
+
+    @keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes shimmer {
+        0% {
+            transform: translateX(-100%);
+        }
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    .animate-shimmer {
+        animation: shimmer 2s infinite;
+    }
+
+    .free-shipping-bar-checkout:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        transition: box-shadow 0.3s ease-in-out;
+    }
+
+    /* Pulse animation for when very close to threshold */
+    .free-shipping-bar-checkout[data-percentage="95"],
+    .free-shipping-bar-checkout[data-percentage="96"],
+    .free-shipping-bar-checkout[data-percentage="97"],
+    .free-shipping-bar-checkout[data-percentage="98"],
+    .free-shipping-bar-checkout[data-percentage="99"] {
+        animation: gentlePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes gentlePulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.02);
+        }
+    }
+</style>

@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © 2025 CompanyName. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- Add free shipping bar at the top of checkout (before cart items) -->
+        <referenceContainer name="checkout.cart.items.before">
+            <block name="free.shipping.bar.checkout"
+                   class="Magento\Framework\View\Element\Template"
+                   template="CompanyName_FreeShippingBar::checkout/freeshipping-bar.phtml"
+                   before="-">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">CompanyName\FreeShippingBar\ViewModel\FreeShipping</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>
