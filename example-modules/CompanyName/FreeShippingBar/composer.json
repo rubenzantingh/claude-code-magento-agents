@@ -1,0 +1,27 @@
+{
+    "name": "companyname/module-freeshippingbar",
+    "description": "Free shipping progress bar for Magento 2 Hyvä theme with Alpine.js",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "CompanyName",
+            "email": "developer@company.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "magento/framework": "^103.0",
+        "magento/module-checkout": "^100.4",
+        "magento/module-quote": "^101.2"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "CompanyName\\FreeShippingBar\\": ""
+        }
+    }
+}

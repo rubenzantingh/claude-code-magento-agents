@@ -1,0 +1,230 @@
+# Free Shipping Progress Bar for Hyvä Theme
+
+A modern, animated free shipping progress bar module for Magento 2 with Hyvä theme support. Built with Alpine.js and Tailwind CSS.
+
+## Features
+
+- ✅ Real-time progress bar showing cart total vs. free shipping threshold
+- ✅ Fully configurable from Magento Admin
+- ✅ Smooth Alpine.js animations
+- ✅ Responsive Tailwind CSS styling
+- ✅ Automatic updates when cart changes
+- ✅ Customizable messages and colors
+- ✅ Multi-store/multi-currency support
+- ✅ PSR-12 compliant code
+- ✅ Type-hinted PHP 8.1+
+
+## Requirements
+
+- Magento 2.4.4+
+- PHP 8.1+
+- Hyvä Theme
+- Composer
+
+## Installation
+
+### Method 1: Manual Installation
+
+1. Copy the module to your Magento installation:
+```bash
+cp -r CompanyName/FreeShippingBar app/code/CompanyName/FreeShippingBar
+```
+
+2. Enable the module:
+```bash
+bin/magento module:enable CompanyName_FreeShippingBar
+bin/magento setup:upgrade
+bin/magento setup:di:compile
+bin/magento cache:flush
+```
+
+### Method 2: Composer Installation
+
+Add to your `composer.json`:
+```json
+{
+    "repositories": [
+        {
+            "type": "path",
+            "url": "app/code/CompanyName/FreeShippingBar"
+        }
+    ]
+}
+```
+
+Then run:
+```bash
+composer require companyname/module-freeshippingbar
+bin/magento setup:upgrade
+```
+
+## Configuration
+
+Navigate to: **Stores → Configuration → Sales → Free Shipping Progress Bar**
+
+### Available Settings
+
+| Setting | Description | Default |
+|---------|-------------|---------|
+| **Enable** | Enable/disable the progress bar | Yes |
+| **Threshold Amount** | Minimum order amount for free shipping | 100 |
+| **Message Below Threshold** | Message when cart is below threshold<br>Use `{amount}` placeholder | "Add {amount} more to unlock FREE SHIPPING!" |
+| **Message When Reached** | Success message when threshold reached | "🎉 You've unlocked FREE SHIPPING!" |
+| **Progress Bar Color** | Hex color code for the progress bar | #10b981 |
+
+## Usage
+
+The progress bar automatically appears on the cart page (`/checkout/cart`). It will:
+
+1. Calculate the cart subtotal
+2. Compare against the configured threshold
+3. Display progress percentage
+4. Show remaining amount needed
+5. Celebrate when threshold is reached!
+
+### Example Display
+
+**Below Threshold:**
+```
+[████░░░░░░] 40%
+Add $60.00 more to unlock FREE SHIPPING!
+$40.00 / $100.00
+```
+
+**Threshold Reached:**
+```
+[██████████] 100%
+🎉 You've unlocked FREE SHIPPING!
+✓
+```
+
+## Customization
+
+### Changing Colors
+
+**Via Admin:**
+Go to Configuration and enter hex color (e.g., `#3b82f6` for blue)
+
+**Via Template:**
+Edit `view/frontend/templates/cart/freeshipping-bar.phtml`
+
+### Custom Messages
+
+**Via Admin:**
+Configure messages with placeholders:
+- `{amount}` - Remaining amount formatted with currency
+
+**Via Code:**
+Override `ViewModel/FreeShipping.php` → `getMessage()`
+
+### Styling
+
+The module uses Tailwind CSS classes. Customize by:
+
+1. **Inline styles** - Edit template directly
+2. **Custom CSS** - Add to your theme's CSS file:
+
+```css
+.free-shipping-bar-container {
+    /* Your custom styles */
+}
+```
+
+### Position
+
+**Change position** by editing `layout/checkout_cart_index.xml`:
+
+```xml
+<!-- Move to top of cart -->
+<block name="free.shipping.bar" before="-" />
+
+<!-- Move after cart items -->
+<block name="free.shipping.bar" after="checkout.cart.form" />
+```
+
+## Integration with Hyvä Events
+
+The module listens to Hyvä's cart update events:
+
+```javascript
+// Auto-updates when Hyvä cart changes
+window.dispatchEvent(new CustomEvent('update-cart', {
+    detail: { subtotal: newSubtotal }
+}));
+```
+
+## File Structure
+
+```
+CompanyName/FreeShippingBar/
+├── etc/
+│   ├── adminhtml/
+│   │   └── system.xml          # Admin configuration
+│   ├── module.xml              # Module declaration
+│   └── config.xml              # Default config values
+├── view/frontend/
+│   ├── layout/
+│   │   └── checkout_cart_index.xml  # Layout injection
+│   └── templates/
+│       └── cart/
+│           └── freeshipping-bar.phtml  # Main template
+├── ViewModel/
+│   └── FreeShipping.php        # Business logic
+├── registration.php             # Module registration
+└── README.md                    # This file
+```
+
+## Code Quality
+
+- ✅ PSR-12 coding standards
+- ✅ `declare(strict_types=1)` in all files
+- ✅ Constructor property promotion with `readonly`
+- ✅ Full type hints (parameters & returns)
+- ✅ Dependency injection (no ObjectManager)
+- ✅ Follows Magento 2 best practices
+
+## Performance
+
+- **Minimal overhead** - Only calculates on cart page
+- **Client-side updates** - Alpine.js reactivity (no page reload)
+- **Cached configuration** - Config values cached by Magento
+- **No database queries** - Uses existing quote data
+
+## Troubleshooting
+
+### Progress bar not showing
+
+1. Check module is enabled: `bin/magento module:status`
+2. Verify configuration: **Stores → Configuration → Sales → Free Shipping Progress Bar**
+3. Clear cache: `bin/magento cache:flush`
+4. Check Hyvä is installed and active
+
+### Percentage not updating
+
+1. Ensure Hyvä theme is active
+2. Check browser console for JavaScript errors
+3. Verify Alpine.js is loaded (check Hyvä installation)
+
+### Styling issues
+
+1. Ensure Tailwind CSS is compiled (Hyvä requirement)
+2. Run: `npm run build-prod` in Hyvä theme
+3. Clear static content: `bin/magento setup:static-content:deploy`
+
+## Support
+
+For issues, questions, or contributions:
+- Create an issue on GitHub
+- Follow PSR-12 coding standards for contributions
+- Add tests for new features
+
+## License
+
+Copyright © 2025 CompanyName. All rights reserved.
+
+## Credits
+
+Built for **Hyvä Theme** with:
+- Alpine.js for reactivity
+- Tailwind CSS for styling
+- Modern PHP 8.1+ features
