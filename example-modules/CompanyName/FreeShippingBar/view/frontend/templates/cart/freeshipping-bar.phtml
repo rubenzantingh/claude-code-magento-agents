@@ -1,0 +1,152 @@
+<?php declare(strict_types=1);
+
+use CompanyName\FreeShippingBar\ViewModel\FreeShipping;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/**
+ * @var Template $block
+ * @var Escaper $escaper
+ * @var FreeShipping $viewModel
+ */
+
+$viewModel = $block->getViewModel();
+
+if (!$viewModel->isEnabled()) {
+    return;
+}
+
+try {
+    $data = $viewModel->getJsonData();
+} catch (Exception $e) {
+    return;
+}
+?>
+
+<div x-data="freeShippingBar(<?= $escaper->escapeHtmlAttr(json_encode($data)) ?>)"
+     x-init="init()"
+     @update-cart.window="updateProgress($event.detail)"
+     class="free-shipping-bar-container mb-6 bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+
+    <!-- Progress Bar -->
+    <div class="mb-3">
+        <div class="relative h-3 bg-gray-200 rounded-full overflow-hidden">
+            <div class="absolute top-0 left-0 h-full transition-all duration-500 ease-out rounded-full"
+                 :style="`width: ${percentage}%; background-color: ${barColor}`"
+                 x-transition:enter="transition-all duration-500"
+                 x-transition:enter-start="w-0"
+                 x-transition:enter-end="w-full">
+            </div>
+        </div>
+    </div>
+
+    <!-- Message -->
+    <div class="text-center">
+        <p class="text-sm font-medium transition-all duration-300"
+           :class="isReached ? 'text-green-600' : 'text-gray-700'"
+           x-text="message">
+        </p>
+
+        <template x-if="!isReached">
+            <div class="mt-2 text-xs text-gray-500">
+                <span x-text="formattedTotal"></span> / <span x-text="formattedThreshold"></span>
+            </div>
+        </template>
+    </div>
+
+    <!-- Success Icon (when threshold reached) -->
+    <template x-if="isReached">
+        <div class="mt-2 text-center">
+            <svg class="inline-block w-6 h-6 text-green-500"
+                 fill="none"
+                 stroke="currentColor"
+                 viewBox="0 0 24 24"
+                 x-transition:enter="transition-transform duration-300"
+                 x-transition:enter-start="scale-0"
+                 x-transition:enter-end="scale-100">
+                <path stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z">
+                </path>
+            </svg>
+        </div>
+    </template>
+</div>
+
+<script>
+    function freeShippingBar(initialData) {
+        return {
+            threshold: initialData.threshold || 100,
+            currentTotal: initialData.currentTotal || 0,
+            remainingAmount: initialData.remainingAmount || 0,
+            percentage: initialData.percentage || 0,
+            message: initialData.message || '',
+            isReached: initialData.isReached || false,
+            barColor: initialData.barColor || '#10b981',
+            formattedThreshold: initialData.formattedThreshold || '',
+            formattedTotal: initialData.formattedTotal || '',
+
+            init() {
+                // Listen for Hyvä cart updates
+                this.$watch('currentTotal', () => {
+                    this.calculateProgress();
+                });
+            },
+
+            calculateProgress() {
+                this.remainingAmount = Math.max(0, this.threshold - this.currentTotal);
+                this.percentage = Math.min(100, Math.round((this.currentTotal / this.threshold) * 100));
+                this.isReached = this.currentTotal >= this.threshold;
+                this.updateMessage();
+            },
+
+            updateMessage() {
+                if (this.isReached) {
+                    this.message = initialData.message || '🎉 You\'ve unlocked FREE SHIPPING!';
+                } else {
+                    const formattedRemaining = this.formatPrice(this.remainingAmount);
+                    const template = 'Add {amount} more to unlock FREE SHIPPING!';
+                    this.message = template.replace('{amount}', formattedRemaining);
+                }
+            },
+
+            updateProgress(cartData) {
+                if (cartData && typeof cartData.subtotal !== 'undefined') {
+                    this.currentTotal = parseFloat(cartData.subtotal) || 0;
+                    this.formattedTotal = this.formatPrice(this.currentTotal);
+                    this.calculateProgress();
+                }
+            },
+
+            formatPrice(amount) {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: initialData.currencyCode || 'USD'
+                }).format(amount);
+            }
+        }
+    }
+</script>
+
+<style>
+    .free-shipping-bar-container {
+        animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .free-shipping-bar-container:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        transition: box-shadow 0.2s ease-in-out;
+    }
+</style>

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © 2025 CompanyName. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- Add free shipping bar to mini-cart sidebar -->
+        <referenceBlock name="minicart.items.before">
+            <block name="free.shipping.bar.minicart"
+                   template="CompanyName_FreeShippingBar::minicart/freeshipping-bar.phtml"
+                   class="Magento\Framework\View\Element\Template">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">CompanyName\FreeShippingBar\ViewModel\FreeShipping</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

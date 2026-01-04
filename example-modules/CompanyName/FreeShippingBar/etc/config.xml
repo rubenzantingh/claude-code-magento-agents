@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © 2025 CompanyName. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <sales>
+            <free_shipping_bar>
+                <enabled>1</enabled>
+                <threshold>100</threshold>
+                <message_below>Add {amount} more to unlock FREE SHIPPING!</message_below>
+                <message_reached>🎉 You've unlocked FREE SHIPPING!</message_reached>
+                <bar_color>#10b981</bar_color>
+            </free_shipping_bar>
+        </sales>
+    </default>
+</config>

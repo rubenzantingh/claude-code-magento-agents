@@ -1,0 +1,136 @@
+<?php declare(strict_types=1);
+
+use CompanyName\FreeShippingBar\ViewModel\FreeShipping;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/**
+ * @var Template $block
+ * @var Escaper $escaper
+ * @var FreeShipping $viewModel
+ */
+
+$viewModel = $block->getViewModel();
+
+if (!$viewModel->isEnabled()) {
+    return;
+}
+
+try {
+    $data = $viewModel->getJsonData();
+} catch (Exception $e) {
+    return;
+}
+?>
+
+<div x-data="freeShippingBarMiniCart(<?= $escaper->escapeHtmlAttr(json_encode($data)) ?>)"
+     x-init="init()"
+     @private-content-loaded.window="updateFromMiniCart($event)"
+     class="free-shipping-bar-minicart p-3 mb-2 bg-gray-50 rounded-lg border border-gray-200">
+
+    <!-- Compact Progress Bar -->
+    <div class="mb-2">
+        <div class="relative h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div class="absolute top-0 left-0 h-full transition-all duration-500 ease-out rounded-full"
+                 :style="`width: ${percentage}%; background-color: ${barColor}`">
+            </div>
+        </div>
+    </div>
+
+    <!-- Compact Message -->
+    <div class="text-center">
+        <p class="text-xs font-medium transition-all duration-300"
+           :class="isReached ? 'text-green-600' : 'text-gray-700'"
+           x-text="message">
+        </p>
+
+        <template x-if="isReached">
+            <div class="mt-1">
+                <svg class="inline-block w-4 h-4 text-green-500"
+                     fill="none"
+                     stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z">
+                    </path>
+                </svg>
+            </div>
+        </template>
+    </div>
+</div>
+
+<script>
+    function freeShippingBarMiniCart(initialData) {
+        return {
+            threshold: initialData.threshold || 100,
+            currentTotal: initialData.currentTotal || 0,
+            remainingAmount: initialData.remainingAmount || 0,
+            percentage: initialData.percentage || 0,
+            message: initialData.message || '',
+            isReached: initialData.isReached || false,
+            barColor: initialData.barColor || '#10b981',
+            formattedThreshold: initialData.formattedThreshold || '',
+            formattedTotal: initialData.formattedTotal || '',
+
+            init() {
+                this.$watch('currentTotal', () => {
+                    this.calculateProgress();
+                });
+            },
+
+            calculateProgress() {
+                this.remainingAmount = Math.max(0, this.threshold - this.currentTotal);
+                this.percentage = Math.min(100, Math.round((this.currentTotal / this.threshold) * 100));
+                this.isReached = this.currentTotal >= this.threshold;
+                this.updateMessage();
+            },
+
+            updateMessage() {
+                if (this.isReached) {
+                    this.message = '🎉 FREE SHIPPING!';
+                } else {
+                    const formattedRemaining = this.formatPrice(this.remainingAmount);
+                    this.message = `${formattedRemaining} to FREE shipping`;
+                }
+            },
+
+            updateFromMiniCart(event) {
+                const detail = event.detail;
+
+                if (detail && detail.data && detail.data.subtotal) {
+                    this.currentTotal = parseFloat(detail.data.subtotal) || 0;
+                    this.formattedTotal = this.formatPrice(this.currentTotal);
+                    this.calculateProgress();
+                } else if (detail && detail.subtotal) {
+                    this.currentTotal = parseFloat(detail.subtotal) || 0;
+                    this.formattedTotal = this.formatPrice(this.currentTotal);
+                    this.calculateProgress();
+                }
+            },
+
+            formatPrice(amount) {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: initialData.currencyCode || 'USD'
+                }).format(amount);
+            }
+        }
+    }
+</script>
+
+<style>
+    .free-shipping-bar-minicart {
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+</style>
