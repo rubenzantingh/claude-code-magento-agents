@@ -1,8 +1,8 @@
 {
     "name": "companyname/module-freeshippingbar",
-    "description": "Free shipping progress bar for Magento 2 Hyvä theme with Alpine.js",
+    "description": "Free shipping progress bar for Magento 2 Hyvä theme with mini-cart support and auto free shipping",
     "type": "magento2-module",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "license": "proprietary",
     "authors": [
         {

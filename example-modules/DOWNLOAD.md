@@ -2,28 +2,34 @@
 
 ## Available Downloads
 
-### Version 1.0.0 - Hyvä Checkout Edition
+### Version 1.1.0 - Full Featured Edition 🎉
 
 **Release Date**: January 2025
 **Compatibility**: Magento 2.4.4+ with Hyvä Theme & Hyvä Checkout
 
+**New in v1.1.0:**
+- ✨ Mini-cart sidebar support
+- 🚀 Automatic free shipping application at checkout
+- 📍 Optimized cart layout positioning
+- 🎯 3 display locations (cart, mini-cart, checkout)
+
 ### Download Options
 
 #### Option 1: TAR.GZ Archive (Recommended for Linux/Mac)
-📥 **File**: `FreeShippingBar-v1.0.0.tar.gz` (11 KB)
+📥 **File**: `FreeShippingBar-v1.1.0.tar.gz` (13 KB)
 
 ```bash
 # Download and extract
-wget /path/to/FreeShippingBar-v1.0.0.tar.gz
-tar -xzf FreeShippingBar-v1.0.0.tar.gz -C app/code/
+wget /path/to/FreeShippingBar-v1.1.0.tar.gz
+tar -xzf FreeShippingBar-v1.1.0.tar.gz -C app/code/
 ```
 
 #### Option 2: ZIP Archive (Recommended for Windows)
-📥 **File**: `FreeShippingBar-v1.0.0.zip` (19 KB)
+📥 **File**: `FreeShippingBar-v1.1.0.zip` (24 KB)
 
 ```bash
 # Download and extract
-unzip FreeShippingBar-v1.0.0.zip -d app/code/
+unzip FreeShippingBar-v1.1.0.zip -d app/code/
 ```
 
 ## 🚀 Quick Install
@@ -76,21 +82,27 @@ CompanyName/FreeShippingBar/
 │   ├── module.xml
 │   ├── config.xml
 │   └── adminhtml/system.xml
+├── Plugin/
+│   └── ApplyFreeShipping.php (Auto free shipping)
 ├── ViewModel/
 │   └── FreeShipping.php
 └── view/frontend/
     ├── layout/
     │   ├── checkout_cart_index.xml (Standard cart)
+    │   ├── checkout_cart_sidebar.xml (Mini-cart)
     │   └── hyva_checkout_components.xml (Hyvä Checkout)
     └── templates/
         ├── cart/freeshipping-bar.phtml (Cart template)
+        ├── minicart/freeshipping-bar.phtml (Mini-cart compact)
         └── checkout/freeshipping-bar.phtml (Checkout template)
 ```
 
 ### Features Included
 
 - ✅ **Standard Cart Support** - Works on `/checkout/cart`
+- ✅ **Mini-Cart Support** - Compact progress bar in sidebar
 - ✅ **Hyvä Checkout Support** - Full integration with Hyvä Checkout
+- ✅ **Auto Free Shipping** - Automatically sets shipping to $0 when threshold reached
 - ✅ **Admin Configuration** - Easy setup from admin panel
 - ✅ **Real-time Updates** - Alpine.js powered reactivity
 - ✅ **Progress Milestones** - Visual feedback at 25%, 50%, 75%, 100%
