@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © 2025 CompanyName. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Plugin to apply free shipping when threshold is reached -->
+    <type name="Magento\Quote\Model\Quote\Address\RateResult\Method">
+        <plugin name="company_name_free_shipping_bar_apply_free_shipping"
+                type="CompanyName\FreeShippingBar\Plugin\ApplyFreeShipping"
+                sortOrder="10"
+                disabled="false"/>
+    </type>
+</config>

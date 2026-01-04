@@ -7,10 +7,9 @@
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
-        <referenceContainer name="content">
+        <referenceContainer name="checkout.cart.form.before">
             <block name="free.shipping.bar"
                    template="CompanyName_FreeShippingBar::cart/freeshipping-bar.phtml"
-                   before="-"
                    class="Magento\Framework\View\Element\Template">
                 <arguments>
                     <argument name="view_model" xsi:type="object">CompanyName\FreeShippingBar\ViewModel\FreeShipping</argument>

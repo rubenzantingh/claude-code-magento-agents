@@ -5,7 +5,9 @@ A modern, animated free shipping progress bar module for Magento 2 with Hyvä th
 ## Features
 
 - ✅ Real-time progress bar showing cart total vs. free shipping threshold
+- ✅ **Mini-cart support** - Compact progress bar in mini-cart sidebar
 - ✅ **Hyvä Checkout support** - Works with standard cart AND Hyvä Checkout
+- ✅ **Auto free shipping** - Automatically applies free shipping (price: 0) when threshold is reached
 - ✅ Fully configurable from Magento Admin
 - ✅ Smooth Alpine.js animations
 - ✅ Responsive Tailwind CSS styling with gradient effects
@@ -147,6 +149,102 @@ You can position the bar in different containers by editing `hyva_checkout_compo
     <block name="free.shipping.bar.checkout" before="-" ... />
 </referenceContainer>
 ```
+
+## Mini-Cart Support
+
+The module includes a **compact progress bar for the mini-cart sidebar**!
+
+### Layout File
+**File**: `layout/checkout_cart_sidebar.xml`
+**Displays on**: Mini-cart sidebar (header cart)
+
+### Features
+The mini-cart template is optimized for small spaces:
+- 🎯 Compact design (smaller height)
+- 📊 Simple progress bar
+- 💬 Short messages ("$50 to FREE shipping")
+- ⚡ Fast Alpine.js updates
+- 🔄 Syncs with cart updates automatically
+
+### Template Location
+`view/frontend/templates/minicart/freeshipping-bar.phtml`
+
+## Automatic Free Shipping
+
+When the cart subtotal reaches the configured threshold, the module **automatically applies free shipping** at checkout!
+
+### How It Works
+
+The module includes a **plugin** that intercepts shipping rate calculations:
+
+1. **Customer adds products** → Cart subtotal increases
+2. **Threshold reached** → Progress bar shows 100% ✅
+3. **Checkout page** → Shipping price automatically set to **$0.00**
+4. **All shipping methods** → Price becomes 0 (flatrate, table rate, etc.)
+
+### Technical Implementation
+
+**Plugin**: `Plugin/ApplyFreeShipping.php`
+- Intercepts: `Magento\Quote\Model\Quote\Address\RateResult\Method::getPrice()`
+- Checks threshold vs. cart subtotal
+- Returns `0.0` when threshold reached
+- Works with ALL shipping carriers
+
+**Configuration**: `etc/frontend/di.xml`
+
+### Important Notes
+
+⚠️ **The module DOES NOT:**
+- Add a new shipping method
+- Modify shipping carrier configuration
+- Create custom shipping rules
+
+✅ **The module DOES:**
+- Set shipping price to **0** when threshold reached
+- Work with existing shipping methods
+- Apply automatically at checkout
+- No customer action required
+
+### Example Flow
+
+```
+Cart Subtotal: $50    → Shipping: $10.00 (normal price)
+Cart Subtotal: $100   → Shipping: $0.00 (FREE - threshold reached!)
+Cart Subtotal: $150   → Shipping: $0.00 (FREE - still above threshold)
+```
+
+### Disable Auto Free Shipping
+
+If you want the progress bar WITHOUT auto free shipping:
+
+1. Remove plugin from `etc/frontend/di.xml`:
+```xml
+<type name="Magento\Quote\Model\Quote\Address\RateResult\Method">
+    <plugin name="company_name_free_shipping_bar_apply_free_shipping"
+            disabled="true"/>  <!-- Set to true -->
+</type>
+```
+
+2. Or delete the plugin file: `Plugin/ApplyFreeShipping.php`
+
+## Where Progress Bar Appears
+
+The module displays progress bars in **3 locations**:
+
+### 1. Cart Page
+**Layout**: `checkout_cart_index.xml`
+**Container**: `checkout.cart.form.before`
+**Template**: `cart/freeshipping-bar.phtml`
+
+### 2. Mini-Cart Sidebar
+**Layout**: `checkout_cart_sidebar.xml`
+**Container**: `minicart.items.before`
+**Template**: `minicart/freeshipping-bar.phtml` (compact version)
+
+### 3. Hyvä Checkout
+**Layout**: `hyva_checkout_components.xml`
+**Container**: `checkout.cart.items.before`
+**Template**: `checkout/freeshipping-bar.phtml` (enhanced version)
 
 ## Customization
 
